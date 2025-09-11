@@ -6,6 +6,8 @@ data class PlayerState(
     val isPlaying: Boolean = false,
     val hasNext: Boolean = false,
     val hasPrevious: Boolean = false,
-    @Player.RepeatMode val repeatMode: Int = Player.REPEAT_MODE_OFF,
+
+    @Player.RepeatMode
+    val repeatMode: Int = Player.REPEAT_MODE_OFF,
     val isShuffleEnabled: Boolean = false
 )

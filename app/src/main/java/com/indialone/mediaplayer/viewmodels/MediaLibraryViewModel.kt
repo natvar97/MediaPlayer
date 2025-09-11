@@ -25,26 +25,30 @@ class MediaLibraryViewModel @Inject constructor(
 
     fun getCurrentOfflineMediaItem(isAudio: Boolean, position: Int): OfflineMediaItem? {
         return if (isAudio) {
-            audioList.value[position]
+            audioList.value.getOrNull(position)
         } else {
-            videoList.value[position]
+            videoList.value.getOrNull(position)
         }
     }
 
     fun onNextItemClicked(isAudio: Boolean): OfflineMediaItem? {
         if (isAudio) {
             if (currentPositionOfMedia != (audioList.value.size - 1)) currentPositionOfMedia++
-            currentMediaItem = audioList.value[currentPositionOfMedia]
+            currentMediaItem = audioList.value.getOrNull(currentPositionOfMedia)
         } else {
             if (currentPositionOfMedia != (videoList.value.size - 1)) currentPositionOfMedia++
-            videoList.value[currentPositionOfMedia]
+            currentMediaItem = videoList.value.getOrNull(currentPositionOfMedia)
         }
         return currentMediaItem
     }
 
     fun onPreviousItemClicked(isAudio: Boolean): OfflineMediaItem? {
         if (currentPositionOfMedia != 0) currentPositionOfMedia--
-        currentMediaItem = if (isAudio) audioList.value[currentPositionOfMedia] else videoList.value[currentPositionOfMedia]
+        currentMediaItem = if (isAudio) {
+            audioList.value.getOrNull(currentPositionOfMedia)
+        } else {
+            videoList.value.getOrNull(currentPositionOfMedia)
+        }
         return currentMediaItem
     }
 

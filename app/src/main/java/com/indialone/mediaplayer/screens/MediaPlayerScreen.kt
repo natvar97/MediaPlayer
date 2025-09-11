@@ -101,8 +101,8 @@ fun VideoPlayerScreen(viewModel: MediaLibraryViewModel, modifier: Modifier = Mod
         isLandscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
 
         // Handle immersive mode for landscape
-        activity?.let { act ->
-            val window = act.window
+        activity?.let {
+            val window = activity.window
             val windowInsetsController = WindowCompat.getInsetsController(window, window.decorView)
 
             if (isLandscape) {
@@ -190,11 +190,18 @@ fun VideoPlayerScreen(viewModel: MediaLibraryViewModel, modifier: Modifier = Mod
     ) {
         // Video Surface - different layouts for portrait and landscape
         if (isLandscape) {
-            // Full screen in landscape
-            PlayerSurface(
-                player = exoPlayer,
-                modifier = Modifier.fillMaxSize()
-            )
+            // Full screen in landscape with proper scaling
+            Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.Center
+            ) {
+                PlayerSurface(
+                    player = exoPlayer,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .aspectRatio(videoAspectRatio, matchHeightConstraintsFirst = true)
+                )
+            }
         } else {
             // Maintain aspect ratio in portrait
             PlayerSurface(
