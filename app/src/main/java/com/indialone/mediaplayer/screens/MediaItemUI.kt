@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -113,12 +112,12 @@ fun MediaItemUI(mediaItem: OfflineMediaItem, onClick: () -> Unit) {
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(110.dp)
-                    .padding(8.dp),
+                    .padding(horizontal = 8.dp, vertical = 12.dp),
                 contentAlignment = Alignment.Center
             ) {
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center,
+                    verticalArrangement = Arrangement.SpaceBetween,
                     modifier = Modifier
                         .fillMaxWidth()
                         .fillMaxHeight()
@@ -127,13 +126,12 @@ fun MediaItemUI(mediaItem: OfflineMediaItem, onClick: () -> Unit) {
                         modifier = Modifier.fillMaxWidth(),
                         text = mediaItem.displayName ?: "Unknown",
                         style = TextStyle(fontWeight = FontWeight.SemiBold, fontSize = 16.sp),
-                        minLines = 3,
-                        maxLines = 3
+                        minLines = 2,
+                        maxLines = 2
                     )
-                    Spacer(modifier = Modifier.size(8.dp))
-                    Row(
+                    Column(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween
+                        verticalArrangement = Arrangement.SpaceBetween
                     ) {
                         Text(
                             text = "Duration: ${duration?.toFormatedTimeString() ?: ""}",
