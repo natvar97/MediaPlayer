@@ -2,7 +2,6 @@ package com.indialone.mediaplayer
 
 import android.content.pm.PackageManager
 import android.os.Bundle
-import android.widget.Button
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
@@ -46,8 +45,8 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.indialone.mediaplayer.models.common.Screen
 import com.indialone.mediaplayer.screens.AudioScreen
-import com.indialone.mediaplayer.screens.PlaylistScreen
 import com.indialone.mediaplayer.screens.MediaPlayerScreen
+import com.indialone.mediaplayer.screens.PlaylistScreen
 import com.indialone.mediaplayer.screens.VideoPlayerScreen
 import com.indialone.mediaplayer.screens.VideoScreen
 import com.indialone.mediaplayer.ui.theme.MediaPlayerTheme
@@ -80,28 +79,22 @@ fun PermissionWrapper(fillMaxSize: Modifier) {
         )
     }
 
-    // Create the permission launcher
     val launcher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestMultiplePermissions(),
         onResult = { permissionsMap ->
-            // Update the state based on the user's response
             hasPermissions = permissionsMap.values.all { it }
         }
     )
 
-    // Check permissions when the composable is first launched
     LaunchedEffect(Unit) {
         if (!hasPermissions) {
             launcher.launch(getRequiredPermissions())
         }
     }
 
-    // Conditionally display content based on permission status
     if (hasPermissions) {
-        // If permissions are granted, show the main content
-        MediaLibraryApp(modifier = Modifier.fillMaxSize())
+        MediaLibraryApp(modifier = fillMaxSize)
     } else {
-        // If permissions are denied, show a screen to request them again
         PermissionRequestScreen() {
             launcher.launch(getRequiredPermissions())
         }

@@ -11,7 +11,6 @@ object PermissionUtils {
     fun getRequiredPermissions(): Array<String> {
         return when {
             Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU -> {
-                // Android 13+ (API 33+) - Granular media permissions
                 arrayOf(
                     Manifest.permission.READ_MEDIA_AUDIO,
                     Manifest.permission.READ_MEDIA_VIDEO,
@@ -20,7 +19,6 @@ object PermissionUtils {
             }
 
             else -> {
-                // Android 6.0+ to Android 12 (API 23-32) - Legacy storage permission
                 arrayOf(Manifest.permission.READ_EXTERNAL_STORAGE)
             }
         }

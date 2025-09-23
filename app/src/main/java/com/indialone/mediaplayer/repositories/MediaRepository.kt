@@ -2,19 +2,15 @@ package com.indialone.mediaplayer.repositories
 
 import android.content.ContentResolver
 import android.content.ContentUris
-import android.content.Context
 import android.database.Cursor
-import android.media.MediaMetadataRetriever
 import android.net.Uri
 import android.os.Build
 import android.provider.MediaStore
 import android.util.Log
-import android.util.Size
 import androidx.core.database.getLongOrNull
 import androidx.core.database.getStringOrNull
 import com.indialone.mediaplayer.models.common.OfflineMediaItem
 import com.indialone.mediaplayer.models.enums.MediaFileType
-import com.indialone.mediaplayer.utils.toByteArray
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
