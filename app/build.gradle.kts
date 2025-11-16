@@ -4,6 +4,7 @@ plugins {
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.parcelize)
     alias(libs.plugins.hilt.compose)
+    alias(libs.plugins.kotlin.ksp)
     kotlin("kapt")
 }
 
@@ -34,8 +35,10 @@ android {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
     }
-    kotlinOptions {
-        jvmTarget = "11"
+    kotlin {
+        compilerOptions {
+            jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_11)
+        }
     }
     buildFeatures {
         compose = true
@@ -72,10 +75,18 @@ dependencies {
     implementation(libs.androidx.media3.common)
 
     implementation(libs.hilt.android)
-    kapt(libs.hilt.compiler)
+    ksp(libs.hilt.compiler)
     implementation(libs.androidx.hilt.navigation.compose.v120)
 
     implementation(libs.coil.compose)
 
 //    implementation(libs.javapoet)
+    // Room runtime
+    implementation(libs.androidx.room.runtime)
+
+    // Room Kotlin extensions & coroutines support
+    implementation(libs.androidx.room.ktx)
+
+    // Room compiler (KAPT or KSP)
+    ksp(libs.androidx.room.compiler)
 }
