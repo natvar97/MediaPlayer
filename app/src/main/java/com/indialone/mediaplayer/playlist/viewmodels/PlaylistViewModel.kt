@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.indialone.mediaplayer.medialist.models.OfflineMediaItem
 import com.indialone.mediaplayer.playlist.entities.MediaItemEntity
 import com.indialone.mediaplayer.playlist.repositories.PlaylistRepositoryImpl
+import com.indialone.mediaplayer.playlist.states.PlaylistDetailsUiState
 import com.indialone.mediaplayer.playlist.states.PlaylistUiState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -22,12 +23,10 @@ class PlaylistViewModel @Inject constructor(
         MutableStateFlow(PlaylistUiState.Loading)
     val uiState: StateFlow<PlaylistUiState> = _uiState
 
-    private val allMediaItemsStateFlow = repository.getPlaylistsWithMediaItems()
-
-    init {
+    fun getPlaylists() {
         viewModelScope.launch {
-            repository.getPlaylistsWithMediaItems()
-                .catch { e ->  _uiState.value = PlaylistUiState.Error(e.message ?: "") }
+            repository.getPlaylists()
+                .catch { e -> _uiState.value = PlaylistUiState.Error(e.message ?: "") }
                 .collect {
                     _uiState.value = PlaylistUiState.Success(it)
                 }
@@ -45,7 +44,7 @@ class PlaylistViewModel @Inject constructor(
     }
 
     private val _selectedItems = MutableStateFlow<MutableSet<OfflineMediaItem>>(mutableSetOf())
-    val selectedItems : StateFlow<Set<OfflineMediaItem>> get() = _selectedItems
+    val selectedItems: StateFlow<Set<OfflineMediaItem>> get() = _selectedItems
 
     fun onItemChecked(isChecked: Boolean, mediaItem: OfflineMediaItem) {
         val current = _selectedItems.value.toMutableSet()
@@ -55,6 +54,22 @@ class PlaylistViewModel @Inject constructor(
             current.remove(mediaItem)
         }
         _selectedItems.value = current
+    }
+
+    private val _getPlaylistById =
+        MutableStateFlow<PlaylistDetailsUiState>(PlaylistDetailsUiState.Loading)
+    val getPlaylistById: StateFlow<PlaylistDetailsUiState> = _getPlaylistById
+
+    fun getPlaylistById(playlistId: Long) {
+        viewModelScope.launch {
+            repository.getPlaylistWithMediaItems(playlistId)
+                .catch { e ->
+                    _getPlaylistById.value = PlaylistDetailsUiState.Error(e.message ?: "")
+                }
+                .collect {
+                    _getPlaylistById.value = PlaylistDetailsUiState.Success(it)
+                }
+        }
     }
 
 }

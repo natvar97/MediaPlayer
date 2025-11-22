@@ -34,6 +34,7 @@ fun AudioScreen(viewModel: MediaLibraryViewModel, navController: NavHostControll
             EmptyScreen(message = "No audios found!")
         } else {
             MediaLinearList(audioList) { position, mediaItem ->
+                viewModel.isFromPlaylist = false
                 viewModel.currentMediaItem = mediaItem
                 viewModel.isVideo = false
                 viewModel.currentPositionOfMedia = position

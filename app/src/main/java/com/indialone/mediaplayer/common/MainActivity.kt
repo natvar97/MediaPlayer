@@ -46,6 +46,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.indialone.mediaplayer.common.models.Screen
+import com.indialone.mediaplayer.common.utils.AppConstants
 import com.indialone.mediaplayer.common.utils.PermissionUtils.getRequiredPermissions
 import com.indialone.mediaplayer.medialist.screens.AudioScreen
 import com.indialone.mediaplayer.medialist.screens.VideoScreen
@@ -107,6 +108,10 @@ fun PermissionWrapper(fillMaxSize: Modifier) {
 
 @Composable
 fun MediaLibraryApp(modifier: Modifier) {
+    val viewModel: MediaLibraryViewModel = viewModel()
+    val context = LocalContext.current
+    viewModel.fetchAllMediaItemsFromLocal(context.contentResolver, true)
+    viewModel.fetchAllMediaItemsFromLocal(context.contentResolver)
     val bottomBarVisibility = remember { mutableStateOf(true) }
     val navController = rememberNavController()
     val navItems = listOf(
@@ -153,7 +158,8 @@ fun MediaLibraryApp(modifier: Modifier) {
             modifier = Modifier
                 .padding(innerPadding)
                 .fillMaxSize(),
-            bottomBarVisibility = bottomBarVisibility
+            bottomBarVisibility = bottomBarVisibility,
+            viewModel
         )
     }
 }
@@ -162,12 +168,9 @@ fun MediaLibraryApp(modifier: Modifier) {
 fun AppNavHost(
     navController: NavHostController,
     modifier: Modifier,
-    bottomBarVisibility: MutableState<Boolean>
+    bottomBarVisibility: MutableState<Boolean>,
+    viewModel: MediaLibraryViewModel = viewModel()
 ) {
-    val viewModel: MediaLibraryViewModel = viewModel()
-    val context = LocalContext.current
-    viewModel.fetchAllMediaItemsFromLocal(context.contentResolver, true)
-    viewModel.fetchAllMediaItemsFromLocal(context.contentResolver)
     NavHost(
         navController = navController,
         startDestination = Screen.Videos.route,
@@ -187,10 +190,13 @@ fun AppNavHost(
         }
         composable(
             Screen.PlaylistDetails.route,
-            arguments = listOf(navArgument("playlistId") { type = NavType.LongType })
+            arguments = listOf(navArgument(AppConstants.ARG_PLAYLIST_ID) { type = NavType.LongType })
         ) {
             bottomBarVisibility.value = false
-            PlaylistDetailsScreen()
+            PlaylistDetailsScreen(
+                navController = navController,
+                viewModel = viewModel
+            )
         }
         composable(Screen.CreatePlaylist.route) {
             bottomBarVisibility.value = false

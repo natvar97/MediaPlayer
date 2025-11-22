@@ -35,6 +35,7 @@ fun VideoScreen(viewModel: MediaLibraryViewModel, navController: NavHostControll
             EmptyScreen(message = "No videos found!")
         } else {
             MediaLinearList(videoList) { position, mediaItem ->
+                viewModel.isFromPlaylist = false
                 viewModel.currentMediaItem = mediaItem
                 viewModel.isVideo = true
                 viewModel.currentPositionOfMedia = position

@@ -4,7 +4,6 @@ import com.indialone.mediaplayer.common.utils.toEntity
 import com.indialone.mediaplayer.medialist.models.OfflineMediaItem
 import com.indialone.mediaplayer.playlist.daos.PlaylistDao
 import com.indialone.mediaplayer.playlist.daos.PlaylistWithMediaItems
-import com.indialone.mediaplayer.playlist.entities.MediaItemEntity
 import com.indialone.mediaplayer.playlist.entities.PlaylistEntity
 import com.indialone.mediaplayer.playlist.entities.PlaylistMediaCrossRef
 import kotlinx.coroutines.flow.Flow
@@ -13,7 +12,7 @@ import javax.inject.Singleton
 
 @Singleton
 class PlaylistRepositoryImpl @Inject constructor(private val dao: PlaylistDao) : PlaylistRepository {
-    override fun getPlaylistsWithMediaItems(): Flow<List<PlaylistWithMediaItems>> {
+    override fun getPlaylists(): Flow<List<PlaylistWithMediaItems>> {
         return dao.getPlaylistsWithMediaItems()
     }
 
@@ -35,8 +34,12 @@ class PlaylistRepositoryImpl @Inject constructor(private val dao: PlaylistDao) :
         dao.addMediaItemsToPlaylist(crossRefs)
     }
 
-    override suspend fun insertMediaItem(mediaItemEntity: MediaItemEntity) {
-        dao.insertMediaItem(mediaItemEntity)
+    override suspend fun renamePlaylist(id: Long, name: String) {
+        dao.updatePlaylist(PlaylistEntity(id, name))
+    }
+
+    override suspend fun removeMediaItem(id: Long, mediaId: Long) {
+        dao.removeMediaItemFromPlaylist(PlaylistMediaCrossRef(id, mediaId))
     }
 
 

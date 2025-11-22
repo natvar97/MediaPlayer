@@ -1,4 +1,4 @@
-package com.indialone.mediaplayer.medialist.utils
+package com.indialone.mediaplayer.playlist.screens
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -60,7 +60,7 @@ fun PlaylistItemUI(
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.PlaylistPlay,
                     contentDescription = "Playlist icon",
-                    tint = MaterialTheme.colorScheme.primary
+                    tint = MaterialTheme.colorScheme.onPrimaryContainer
                 )
             }
 

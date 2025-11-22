@@ -15,37 +15,52 @@ import javax.inject.Inject
 @HiltViewModel
 class MediaLibraryViewModel @Inject constructor(
     private val repository: MediaRepository
-): ViewModel() {
+) : ViewModel() {
 
+    var isFromPlaylist = false
     var currentMediaItem: OfflineMediaItem? = null
     var isVideo: Boolean = false
     var currentPositionOfMedia: Int = -1
+    var playlistMediaItems = listOf<OfflineMediaItem>()
 
     fun getCurrentOfflineMediaItem(isAudio: Boolean, position: Int): OfflineMediaItem? {
-        return if (isAudio) {
-            audioList.value.getOrNull(position)
+        return if (isFromPlaylist) {
+            playlistMediaItems.getOrNull(position)
         } else {
-            videoList.value.getOrNull(position)
+            if (isAudio) {
+                audioList.value.getOrNull(position)
+            } else {
+                videoList.value.getOrNull(position)
+            }
         }
     }
 
     fun onNextItemClicked(isAudio: Boolean): OfflineMediaItem? {
-        if (isAudio) {
-            if (currentPositionOfMedia != (audioList.value.size - 1)) currentPositionOfMedia++
-            currentMediaItem = audioList.value.getOrNull(currentPositionOfMedia)
+        if (isFromPlaylist) {
+            if (currentPositionOfMedia != (playlistMediaItems.size - 1)) currentPositionOfMedia++
+            currentMediaItem = playlistMediaItems.getOrNull(currentPositionOfMedia)
         } else {
-            if (currentPositionOfMedia != (videoList.value.size - 1)) currentPositionOfMedia++
-            currentMediaItem = videoList.value.getOrNull(currentPositionOfMedia)
+            if (isAudio) {
+                if (currentPositionOfMedia != (audioList.value.size - 1)) currentPositionOfMedia++
+                currentMediaItem = audioList.value.getOrNull(currentPositionOfMedia)
+            } else {
+                if (currentPositionOfMedia != (videoList.value.size - 1)) currentPositionOfMedia++
+                currentMediaItem = videoList.value.getOrNull(currentPositionOfMedia)
+            }
         }
         return currentMediaItem
     }
 
     fun onPreviousItemClicked(isAudio: Boolean): OfflineMediaItem? {
         if (currentPositionOfMedia != 0) currentPositionOfMedia--
-        currentMediaItem = if (isAudio) {
-            audioList.value.getOrNull(currentPositionOfMedia)
+        currentMediaItem = if (isFromPlaylist) {
+            playlistMediaItems.getOrNull(currentPositionOfMedia)
         } else {
-            videoList.value.getOrNull(currentPositionOfMedia)
+            if (isAudio) {
+                audioList.value.getOrNull(currentPositionOfMedia)
+            } else {
+                videoList.value.getOrNull(currentPositionOfMedia)
+            }
         }
         return currentMediaItem
     }

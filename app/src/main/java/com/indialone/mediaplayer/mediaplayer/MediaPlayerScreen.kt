@@ -257,7 +257,13 @@ fun MediaPlayerScreen(viewModel: MediaLibraryViewModel, modifier: Modifier = Mod
             mediaController = controllerFuture.get()
             player = mediaController
 
-            mediaController?.setMediaItems(viewModel.audioList.value.map {
+            val mediaItems = if (viewModel.isFromPlaylist) {
+                viewModel.playlistMediaItems
+            } else {
+                viewModel.audioList.value
+            }
+
+            mediaController?.setMediaItems(mediaItems.map {
                 MediaItem.fromUri(
                     it.contentUri ?: Uri.EMPTY
                 )

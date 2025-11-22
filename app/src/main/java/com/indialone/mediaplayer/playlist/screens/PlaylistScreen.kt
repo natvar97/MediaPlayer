@@ -27,7 +27,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import com.indialone.mediaplayer.common.models.Screen
 import com.indialone.mediaplayer.common.screens.EmptyScreen
-import com.indialone.mediaplayer.medialist.utils.PlaylistItemUI
 import com.indialone.mediaplayer.playlist.states.PlaylistUiState
 import com.indialone.mediaplayer.playlist.viewmodels.PlaylistViewModel
 
@@ -56,6 +55,7 @@ fun PlaylistScreen(
                 modifier = Modifier.padding(16.dp),
                 style = TextStyle(fontSize = 20.sp, fontWeight = FontWeight.Bold)
             )
+            viewModel.getPlaylists()
             val playlistUiState by viewModel.uiState.collectAsStateWithLifecycle()
             when (playlistUiState) {
                 is PlaylistUiState.Loading -> {

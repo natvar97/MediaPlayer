@@ -1,4 +1,4 @@
-package com.indialone.mediaplayer.medialist.utils
+package com.indialone.mediaplayer.playlist.screens
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth

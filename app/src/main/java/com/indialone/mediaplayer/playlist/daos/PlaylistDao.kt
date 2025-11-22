@@ -47,5 +47,10 @@ interface PlaylistDao {
     @Query("select * from playlists where playlistId = :playlistId")
     fun getPlaylistWithMediaItems(playlistId: Long): Flow<PlaylistWithMediaItems>
 
+    @Update
+    suspend fun updatePlaylist(playlistEntity: PlaylistEntity)
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertCrossRef(crossRef: PlaylistMediaCrossRef)
 
 }
