@@ -303,7 +303,7 @@ fun AudioPlayerControls(
 
     val context = LocalContext.current
     val currentPositionOfMedia by rememberPlayerMediaItemChanged(player)
-    var mediaItem = viewModel.getCurrentOfflineMediaItem(true, currentPositionOfMedia)
+    var mediaItem by remember { mutableStateOf(viewModel.getCurrentOfflineMediaItem(true, currentPositionOfMedia)) }
     val mediaUri = mediaItem?.contentUri
 
     val isPlaying by rememberPlayerIsPlaying(player)
@@ -441,7 +441,8 @@ fun AudioPlayerControls(
                 Icon(
                     imageVector = Icons.Default.SkipPrevious,
                     contentDescription = "Previous",
-                    modifier = Modifier.size(48.dp)
+                    modifier = Modifier.size(48.dp),
+                    tint = if (!viewModel.isFirstItem()) MaterialTheme.colorScheme.primary else Color.Gray
                 )
             }
 
@@ -463,7 +464,8 @@ fun AudioPlayerControls(
                 Icon(
                     imageVector = Icons.Default.SkipNext,
                     contentDescription = "Next",
-                    modifier = Modifier.size(48.dp)
+                    modifier = Modifier.size(48.dp),
+                    tint = if (!viewModel.isLastItem()) MaterialTheme.colorScheme.primary else Color.Gray
                 )
             }
 

@@ -65,6 +65,15 @@ class MediaLibraryViewModel @Inject constructor(
         return currentMediaItem
     }
 
+    fun isLastItem() = if (isFromPlaylist)
+            currentPositionOfMedia == playlistMediaItems.size - 1
+        else {
+            if (isVideo) currentPositionOfMedia == videoList.value.size - 1
+            else currentPositionOfMedia == audioList.value.size - 1
+        }
+
+    fun isFirstItem() = currentPositionOfMedia == 0
+
     private val _audioList = MutableStateFlow<List<OfflineMediaItem>>(emptyList())
     val audioList: StateFlow<List<OfflineMediaItem>> = _audioList
 

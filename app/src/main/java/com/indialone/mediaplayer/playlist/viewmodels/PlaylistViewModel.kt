@@ -58,7 +58,7 @@ class PlaylistViewModel @Inject constructor(
 
     private val _getPlaylistById =
         MutableStateFlow<PlaylistDetailsUiState>(PlaylistDetailsUiState.Loading)
-    val getPlaylistById: StateFlow<PlaylistDetailsUiState> = _getPlaylistById
+    val getPlaylistDetailsById: StateFlow<PlaylistDetailsUiState> = _getPlaylistById
 
     fun getPlaylistById(playlistId: Long) {
         viewModelScope.launch {
@@ -69,6 +69,12 @@ class PlaylistViewModel @Inject constructor(
                 .collect {
                     _getPlaylistById.value = PlaylistDetailsUiState.Success(it)
                 }
+        }
+    }
+
+    fun deletePlaylist(playlistId: Long) {
+        viewModelScope.launch {
+            repository.removePlaylist(playlistId)
         }
     }
 

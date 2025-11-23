@@ -10,4 +10,5 @@ interface PlaylistRepository {
     suspend fun createPlaylist(name: String, mediaItems: List<OfflineMediaItem>)
     suspend fun renamePlaylist(id: Long, name: String)
     suspend fun removeMediaItem(id: Long, mediaId: Long)
+    suspend fun removePlaylist(id: Long)
 }

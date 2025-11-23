@@ -63,8 +63,8 @@ fun PlaylistScreen(
                 }
 
                 is PlaylistUiState.Success -> {
-                    val playlistsList = (playlistUiState as PlaylistUiState.Success).playlists
-                    if (playlistsList.isEmpty()) {
+                    val playlistsList = (playlistUiState as? PlaylistUiState.Success)?.playlists?.filterNotNull()
+                    if (playlistsList.isNullOrEmpty()) {
                         EmptyScreen(message = "No playlists found!")
                     } else {
                         LazyVerticalGrid (

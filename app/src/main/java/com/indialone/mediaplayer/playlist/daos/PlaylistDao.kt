@@ -31,8 +31,9 @@ interface PlaylistDao {
     @Update
     suspend fun updateEntity(playlistEntity: PlaylistEntity)
 
-    @Delete
-    suspend fun deleteEntity(playlistEntity: PlaylistEntity)
+    @Transaction
+    @Query("delete from playlists where playlistId = :id")
+    suspend fun deleteEntity(id: Long)
 
 
     @Delete

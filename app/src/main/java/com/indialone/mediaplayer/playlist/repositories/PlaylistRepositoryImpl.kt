@@ -42,5 +42,9 @@ class PlaylistRepositoryImpl @Inject constructor(private val dao: PlaylistDao) :
         dao.removeMediaItemFromPlaylist(PlaylistMediaCrossRef(id, mediaId))
     }
 
+    override suspend fun removePlaylist(id: Long) {
+        dao.deleteEntity(id)
+    }
+
 
 }
