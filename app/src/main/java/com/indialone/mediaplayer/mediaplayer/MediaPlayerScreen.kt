@@ -4,7 +4,10 @@ import android.content.ComponentName
 import android.content.res.Configuration
 import android.media.MediaMetadataRetriever
 import android.net.Uri
+import android.view.WindowManager
 import androidx.activity.ComponentActivity
+import androidx.annotation.OptIn
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -47,11 +50,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowCompat
@@ -59,22 +64,33 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import androidx.media3.common.Timeline
 import androidx.media3.common.VideoSize
+import androidx.media3.common.text.Cue
+import androidx.media3.common.text.CueGroup
+import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.trackselection.DefaultTrackSelector
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
 import androidx.media3.ui.compose.PlayerSurface
 import coil.compose.AsyncImage
 import com.google.common.util.concurrent.MoreExecutors
+import com.indialone.mediaplayer.common.utils.applyTrackOverride
+import com.indialone.mediaplayer.common.utils.clearAllOverrides
+import com.indialone.mediaplayer.common.utils.disableSubtitles
+import com.indialone.mediaplayer.common.utils.getTracks
+import com.indialone.mediaplayer.medialist.utils.TrackSelectionDialog
 import com.indialone.mediaplayer.medialist.viewmodels.MediaLibraryViewModel
 import com.indialone.mediaplayer.mediaplayer.playback.PlaybackService
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 
+@OptIn(UnstableApi::class)
 @Composable
 fun VideoPlayerScreen(viewModel: MediaLibraryViewModel, modifier: Modifier = Modifier) {
     val currentMediaItem = viewModel.currentMediaItem
@@ -87,12 +103,60 @@ fun VideoPlayerScreen(viewModel: MediaLibraryViewModel, modifier: Modifier = Mod
     var isControlsVisible by remember { mutableStateOf(true) }
     var isLandscape by remember { mutableStateOf(configuration.orientation == Configuration.ORIENTATION_LANDSCAPE) }
 
-    val exoPlayer = remember { ExoPlayer.Builder(context).build() }
+    val trackSelector = remember {
+        DefaultTrackSelector(context).apply {
+            setParameters(buildUponParameters().setPreferredAudioLanguage(null))
+        }
+    }
+
+    val exoPlayer = remember {
+        ExoPlayer.Builder(context)
+            .setTrackSelector(trackSelector)
+            .build()
+    }
 
     val playerViewModel: VideoPlayerViewModel = viewModel {
         VideoPlayerViewModel(SavedStateHandle(), exoPlayer)
     }
     val playerState by playerViewModel.playerState.collectAsState()
+
+    var showAudioDialog by remember { mutableStateOf(false) }
+    var showSubtitleDialog by remember { mutableStateOf(false) }
+
+    if (showAudioDialog) {
+        val audioTracks = remember { exoPlayer.getTracks(C.TRACK_TYPE_AUDIO) }
+        TrackSelectionDialog(
+            title = "Audio Tracks",
+            tracks = audioTracks,
+            onDismiss = { showAudioDialog = false },
+            onSelect = { trackItem ->
+                if (trackItem != null) {
+                    // find the TrackGroup object for the selected item
+                    exoPlayer.applyTrackOverride(trackSelector, trackItem)
+                } else {
+                    // no audio "off" case usually not applicable for audio; optionally re-enable default behavior
+                    trackSelector.clearAllOverrides()
+                }
+            }
+        )
+    }
+
+    if (showSubtitleDialog) {
+        val textTracks = remember { exoPlayer.getTracks(C.TRACK_TYPE_TEXT) }
+        TrackSelectionDialog(
+            title = "Subtitles",
+            tracks = textTracks,
+            onDismiss = { showSubtitleDialog = false },
+            onSelect = { trackItem ->
+                if (trackItem != null) {
+                    exoPlayer.applyTrackOverride(trackSelector, trackItem)
+                } else {
+                    // User selected "Off" -> disable the text renderer
+                    exoPlayer.disableSubtitles(trackSelector)
+                }
+            }
+        )
+    }
 
     // Handle configuration changes
     LaunchedEffect(configuration.orientation) {
@@ -168,6 +232,47 @@ fun VideoPlayerScreen(viewModel: MediaLibraryViewModel, modifier: Modifier = Mod
         exoPlayer.playWhenReady = true
     }
 
+    // Auto-hide controls in landscape
+    LaunchedEffect(isControlsVisible, isLandscape) {
+        if (isControlsVisible && isLandscape) {
+            delay(3000)
+            isControlsVisible = false
+        }
+    }
+
+    DisposableEffect(exoPlayer, activity) {
+        val window = activity?.window
+        val listener = object : Player.Listener {
+            override fun onIsPlayingChanged(isPlaying: Boolean) {
+                if (isPlaying) {
+                    window?.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                } else {
+                    window?.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                }
+            }
+
+            override fun onPlaybackStateChanged(playbackState: Int) {
+                if (playbackState == Player.STATE_ENDED)
+                    window?.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            }
+
+            override fun onCues(cueGroup: CueGroup) {
+                for (cue in cueGroup.cues) {
+                    if (cue.bitmap != null) {
+
+                    } else {
+
+                    }
+                }
+            }
+        }
+        exoPlayer.addListener(listener)
+        onDispose {
+            exoPlayer.removeListener(listener)
+            window?.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        }
+    }
+
     Box(
         modifier = modifier
             .fillMaxSize()
@@ -210,6 +315,11 @@ fun VideoPlayerScreen(viewModel: MediaLibraryViewModel, modifier: Modifier = Mod
             )
         }
 
+        SubtitleOverlay(
+            exoPlayer = exoPlayer,
+            modifier = Modifier.fillMaxSize()
+        )
+
         // Player Controls with visibility animation
         if (isControlsVisible) {
             Column(
@@ -223,18 +333,66 @@ fun VideoPlayerScreen(viewModel: MediaLibraryViewModel, modifier: Modifier = Mod
                     onPreviousClick = playerViewModel::onPreviousClick,
                     onRepeatClick = playerViewModel::onRepeatClick,
                     onShuffleClick = playerViewModel::onShuffleClick,
+                    onOpenAudio = {
+                        showAudioDialog = true
+                    },
+                    onOpenSubtitles = {
+                        showSubtitleDialog = true
+                    },
                     modifier = Modifier.fillMaxWidth(),
                     player = exoPlayer
                 )
             }
         }
     }
+}
 
-    // Auto-hide controls in landscape
-    LaunchedEffect(isControlsVisible, isLandscape) {
-        if (isControlsVisible && isLandscape) {
-            delay(3000)
-            isControlsVisible = false
+@Composable
+fun SubtitleOverlay(exoPlayer: Player, modifier: Modifier = Modifier) {
+    // 1. State to hold the current list of subtitles
+    var cues by remember { mutableStateOf(emptyList<Cue>()) }
+
+    // 2. Listen to ExoPlayer Cue events
+    DisposableEffect(exoPlayer) {
+        val listener = object : Player.Listener {
+            override fun onCues(cueGroup: CueGroup) {
+                cues = cueGroup.cues
+            }
+        }
+        exoPlayer.addListener(listener)
+        onDispose { exoPlayer.removeListener(listener) }
+    }
+
+    // 3. Render the Cues
+    Box(
+        modifier = modifier
+            .fillMaxSize()
+            .padding(bottom = 24.dp), // Lift up slightly from bottom
+        contentAlignment = Alignment.BottomCenter
+    ) {
+        cues.forEach { cue ->
+            if (cue.bitmap != null) {
+                // --- CASE A: VobSub / PGS (Images) ---
+                Image(
+                    bitmap = cue.bitmap!!.asImageBitmap(),
+                    contentDescription = "Subtitle",
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier
+                        // VobSub images can be large, you might want to constrain width
+                        .fillMaxWidth(0.8f)
+                )
+            } else if (cue.text != null) {
+                // --- CASE B: SRT / WebVTT (Text) ---
+                Text(
+                    text = cue.text.toString(),
+                    color = Color.White,
+                    fontSize = 18.sp,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier
+                        .background(Color.Black.copy(alpha = 0.6f))
+                        .padding(horizontal = 8.dp, vertical = 4.dp)
+                )
+            }
         }
     }
 }

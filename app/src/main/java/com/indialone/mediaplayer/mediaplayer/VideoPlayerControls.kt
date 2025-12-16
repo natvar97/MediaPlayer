@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Audiotrack
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Repeat
@@ -19,6 +20,7 @@ import androidx.compose.material.icons.filled.RepeatOne
 import androidx.compose.material.icons.filled.Shuffle
 import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material.icons.filled.SkipPrevious
+import androidx.compose.material.icons.filled.Subtitles
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -52,6 +54,8 @@ fun VideoPlayerControls(
     onPreviousClick: () -> Unit,
     onRepeatClick: () -> Unit,
     onShuffleClick: () -> Unit,
+    onOpenAudio: () -> Unit,
+    onOpenSubtitles: () -> Unit,
     modifier: Modifier = Modifier,
     player: ExoPlayer? = null
 ) {
@@ -135,6 +139,15 @@ fun VideoPlayerControls(
                 horizontalArrangement = Arrangement.SpaceEvenly,
                 verticalAlignment = Alignment.CenterVertically
             ) {
+                // Audio track button
+                IconButton(onClick = onOpenAudio) {
+                    Icon(
+                        imageVector = Icons.Default.Audiotrack,
+                        contentDescription = "Audio Track",
+                        tint = inActiveColor,
+                        modifier = Modifier.size(if (isLandscape) 24.dp else 28.dp)
+                    )
+                }
                 // Shuffle Button
                 IconButton(onClick = onShuffleClick) {
                     Icon(
@@ -186,6 +199,16 @@ fun VideoPlayerControls(
                         imageVector = icon,
                         contentDescription = "Repeat",
                         tint = tint,
+                        modifier = Modifier.size(if (isLandscape) 24.dp else 28.dp)
+                    )
+                }
+
+                // Audio track button
+                IconButton(onClick = onOpenSubtitles) {
+                    Icon(
+                        imageVector = Icons.Default.Subtitles,
+                        contentDescription = "Subtitles",
+                        tint = inActiveColor,
                         modifier = Modifier.size(if (isLandscape) 24.dp else 28.dp)
                     )
                 }
