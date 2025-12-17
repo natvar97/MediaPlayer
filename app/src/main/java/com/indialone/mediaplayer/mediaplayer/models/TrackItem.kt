@@ -10,4 +10,8 @@ data class TrackItem(
     val isSelected: Boolean,
     val trackType: Int,
     val trackGroup: TrackGroup
-)
+) {
+    override fun toString(): String {
+        return "TrackItem(groupIndex=$groupIndex, trackIndex=$trackIndex, language=$language, label=$label, isSelected=$isSelected, trackType=$trackType, trackGroup=$trackGroup)"
+    }
+}

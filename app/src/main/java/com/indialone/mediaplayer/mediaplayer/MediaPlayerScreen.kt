@@ -4,6 +4,7 @@ import android.content.ComponentName
 import android.content.res.Configuration
 import android.media.MediaMetadataRetriever
 import android.net.Uri
+import android.util.Log
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.annotation.OptIn
@@ -90,6 +91,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 
+const val TAG_VIDEO_PLAYER = "VideoPlayer"
 @OptIn(UnstableApi::class)
 @Composable
 fun VideoPlayerScreen(viewModel: MediaLibraryViewModel, modifier: Modifier = Modifier) {
@@ -125,6 +127,7 @@ fun VideoPlayerScreen(viewModel: MediaLibraryViewModel, modifier: Modifier = Mod
 
     if (showAudioDialog) {
         val audioTracks = remember { exoPlayer.getTracks(C.TRACK_TYPE_AUDIO) }
+        Log.d(TAG_VIDEO_PLAYER, "Audio Tracks" + audioTracks.toTypedArray().contentToString())
         TrackSelectionDialog(
             title = "Audio Tracks",
             tracks = audioTracks,
@@ -143,6 +146,7 @@ fun VideoPlayerScreen(viewModel: MediaLibraryViewModel, modifier: Modifier = Mod
 
     if (showSubtitleDialog) {
         val textTracks = remember { exoPlayer.getTracks(C.TRACK_TYPE_TEXT) }
+        Log.d(TAG_VIDEO_PLAYER,  "Subtitle Tracks" + textTracks.toTypedArray().contentToString())
         TrackSelectionDialog(
             title = "Subtitles",
             tracks = textTracks,

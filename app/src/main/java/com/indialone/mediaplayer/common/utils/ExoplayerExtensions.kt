@@ -112,11 +112,13 @@ fun buildAudioTrackLabel(format: Format, fallbackIndex: Int): String {
         8 -> "7.1"
         else -> "${format.channelCount} ch"
     }
-
+    return lang
+/*
     return listOf(lang, mime, channels)
         .filter { it.isNotBlank() }
         .joinToString(" — ")
         .ifEmpty { "Audio Track $fallbackIndex" }
+*/
 }
 
 fun buildSubtitleTrackLabel(format: Format, fallbackIndex: Int): String {

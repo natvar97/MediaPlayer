@@ -219,7 +219,10 @@ fun VideoPlayerControls(
 
 private fun formatDuration(ms: Long): String {
     val totalSeconds = ms / 1000
-    val minutes = totalSeconds / 60
+    var minutes = totalSeconds / 60
+    val hours = minutes / 60
+    minutes %= 60
     val seconds = totalSeconds % 60
-    return String.format("%02d:%02d", minutes, seconds)
+    return if (hours != 0L) String.format("%02d:%02d:%02d", hours, minutes, seconds)
+        else String.format("%02d:%02d", minutes, seconds)
 }
